@@ -61,7 +61,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--early-stop-source",
         choices=["train", "test"],
-        default="test",
+        default="train",
         help="Dataset split used for checkpoint selection and early stopping",
     )
     parser.add_argument("--early-stop-patience", type=int, default=50)
