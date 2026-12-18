@@ -137,7 +137,6 @@ The student encodes drug SMILES as molecular graphs, cell lines from gene expres
 
 Repeat Steps 1–4 with `FOLD=1` through `FOLD=5`. Set `DATASET=DrugCombDB` to run the same pipeline on DrugCombDB. Use a separate `RUN_DIR` for every dataset/split/fold combination.
 
-`grid_search.py` can automate exploratory five-fold student-model searches **after** all five teacher feature files have been generated. It expects the files under one `--teacher-root` directory as `fold_1.npz` through `fold_5.npz`; copy or link the outputs from Step 3 into that layout before running it. It selects checkpoints and ranks configurations by training-set metrics while retaining test metrics for reporting. Existing search CSVs from the earlier test-based version do not contain `train_*` columns and need to be rerun for the new ranking.
 
 ## Student parameters for the eight experiment settings
 
