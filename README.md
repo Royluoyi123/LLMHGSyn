@@ -131,13 +131,13 @@ python main.py \
 
 The student encodes drug SMILES as molecular graphs, cell lines from gene expression, and training positives as a hypergraph. Its outputs include `model.pt`, `best_model.pt`, `metrics.json`, `best_metrics.csv`, `history.json`, and prediction arrays.
 
-**Evaluation note:** The current `main.py` default selects checkpoints using the test set. This produces selection-biased test scores. Use the provided outputs as exploratory results unless model selection is moved to a separate validation set and the final test fold is evaluated only after selection.
+**Evaluation note:** `main.py` now selects checkpoints using training-set metrics by default. The test fold is evaluated separately. Existing results produced with the earlier test-set default are unchanged and retain their original selection protocol in `metrics.json`.
 
 ## Run additional folds or datasets
 
 Repeat Steps 1–4 with `FOLD=1` through `FOLD=5`. Set `DATASET=DrugCombDB` to run the same pipeline on DrugCombDB. Use a separate `RUN_DIR` for every dataset/split/fold combination.
 
-`grid_search.py` can automate exploratory five-fold student-model searches **after** all five teacher feature files have been generated. It expects the files under one `--teacher-root` directory as `fold_1.npz` through `fold_5.npz`; copy or link the outputs from Step 3 into that layout before running it. Its current ranking also uses test metrics, so it is not a validation-based model-selection protocol.
+`grid_search.py` can automate exploratory five-fold student-model searches **after** all five teacher feature files have been generated. It expects the files under one `--teacher-root` directory as `fold_1.npz` through `fold_5.npz`; copy or link the outputs from Step 3 into that layout before running it. It selects checkpoints and ranks configurations by training-set metrics while retaining test metrics for reporting. Existing search CSVs from the earlier test-based version do not contain `train_*` columns and need to be rerun for the new ranking.
 
 ## Student parameters for the eight experiment settings
 
