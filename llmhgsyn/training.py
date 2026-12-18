@@ -70,7 +70,7 @@ def train_synergy_model(args) -> Dict[str, object]:
     from .molecules import ATOM_DIM, BOND_DIM, load_or_build_molecular_graphs
 
     seed_everything(args.seed)
-    early_stop_source = getattr(args, "early_stop_source", "test")
+    early_stop_source = getattr(args, "early_stop_source", "train")
     if early_stop_source not in {"train", "test"}:
         raise ValueError("early_stop_source must be either 'train' or 'test'")
     if args.early_stop_patience < 1:
