@@ -153,6 +153,8 @@ def _fieldnames(folds: List[int]) -> List[str]:
         fields.extend([
             f"{name}_mean",
             f"{name}_std",
+            f"train_{name}_mean",
+            f"train_{name}_std",
         ])
 
     return fields
@@ -278,6 +280,8 @@ def _aggregate_metrics(
         ]
 
         row[f"{name}_mean"], row[f"{name}_std"] = _mean_std(values)
+        train_values = [float(metrics_by_fold[fold]["train"][name]) for fold in folds]
+        row[f"train_{name}_mean"], row[f"train_{name}_std"] = _mean_std(train_values)
 
     return row
 
@@ -334,6 +338,8 @@ def _trial_command(
         str(args.log_every),
         "--early-stop-metric",
         args.early_stop_metric,
+        "--early-stop-source",
+        "train",
         "--early-stop-patience",
         str(args.early_stop_patience),
         "--early-stop-min-delta",
@@ -470,11 +476,10 @@ def main() -> None:
         f"{best_model_dir}"
     )
     print(
-        "WARNING: This search selects configurations using test-set metrics, so the reported "
-        "test results are selection-biased."
+        "This search selects configurations using training-set metrics."
     )
 
-    ranking_field = f"{args.early_stop_metric}_mean"
+    ranking_field = f"train_{args.early_stop_metric}_mean"
     if args.restart:
         rows_by_id: Dict[int, Dict[str, object]] = {}
     else:
