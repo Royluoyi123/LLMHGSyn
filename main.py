@@ -56,13 +56,14 @@ def parse_args() -> argparse.Namespace:
         "--early-stop-metric",
         choices=["roc_auc", "aupr", "f1", "mcc", "kappa"],
         default="roc_auc",
-        help="Metric used for checkpoint selection and early stopping",
+        help="Training-set metric used for checkpoint selection and early stopping",
     )
+    # Older launchers explicitly pass --early-stop-source train.
     parser.add_argument(
         "--early-stop-source",
-        choices=["train", "test"],
+        choices=["train"],
         default="train",
-        help="Dataset split used for checkpoint selection and early stopping",
+        help=argparse.SUPPRESS,
     )
     parser.add_argument("--early-stop-patience", type=int, default=50)
     parser.add_argument("--early-stop-min-delta", type=float, default=1e-4)

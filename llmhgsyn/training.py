@@ -8,8 +8,6 @@ from typing import Dict
 
 import numpy as np
 
-from utils import get_roc_score
-
 
 def seed_everything(seed: int) -> None:
     random.seed(seed)
@@ -22,6 +20,8 @@ def seed_everything(seed: int) -> None:
 
 
 def binary_metrics(labels: np.ndarray, probabilities: np.ndarray) -> Dict[str, float]:
+    from utils import get_roc_score
+
     auc, aupr, acc, kappa, bacc, f1, mcc, _, _ = get_roc_score(labels, probabilities)
     return {
         "roc_auc": float(auc),
@@ -57,6 +57,10 @@ def _prediction_states(model, states, fusion_mode: str):
 
 
 def train_synergy_model(args) -> Dict[str, object]:
+    early_stop_source = "train"
+    if getattr(args, "early_stop_source", early_stop_source) != early_stop_source:
+        raise ValueError("Checkpoint selection and early stopping require training-set metrics.")
+
     try:
         import torch
         import torch.nn.functional as F
@@ -70,9 +74,6 @@ def train_synergy_model(args) -> Dict[str, object]:
     from .molecules import ATOM_DIM, BOND_DIM, load_or_build_molecular_graphs
 
     seed_everything(args.seed)
-    early_stop_source = getattr(args, "early_stop_source", "train")
-    if early_stop_source not in {"train", "test"}:
-        raise ValueError("early_stop_source must be either 'train' or 'test'")
     if args.early_stop_patience < 1:
         raise ValueError("early_stop_patience must be at least 1")
     if args.early_stop_min_delta < 0:
@@ -304,10 +305,7 @@ def train_synergy_model(args) -> Dict[str, object]:
             fusion_weights = torch.softmax(
                 model.fusion_logits.detach(), dim=0
             ).cpu().tolist()
-        selection_metrics = (
-            train_metrics if early_stop_source == "train" else test_metrics
-        )
-        selected_value = float(selection_metrics[args.early_stop_metric])
+        selected_value = float(train_metrics[args.early_stop_metric])
         comparable_value = selected_value if np.isfinite(selected_value) else float("-inf")
         selection_active = (
             args.distill_weight <= 0 or epoch >= selection_start_epoch
