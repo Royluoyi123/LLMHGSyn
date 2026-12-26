@@ -87,16 +87,7 @@ def train_synergy_model(args) -> Dict[str, object]:
         raise ValueError("cosine_weight must be non-negative")
     if args.distill_loss_mode == "cosine_only" and args.cosine_weight <= 0:
         raise ValueError("cosine_only requires cosine_weight to be greater than zero")
-    if early_stop_source == "test":
-        print(
-            "WARNING: Test-set metrics are used for checkpoint selection and early stopping. "
-            "The resulting test scores are selection-biased and are not an unbiased final evaluation."
-        )
-    else:
-        print(
-            "Checkpoint selection and early stopping use training-set metrics. "
-            "Test metrics are monitored but do not affect model selection."
-        )
+    print(f"Checkpoint selection and early stopping use metrics from the {early_stop_source} split.")
     fold_data = load_fold(
         Path(args.data_root) / args.dataset,
         args.split,
@@ -430,11 +421,6 @@ def train_synergy_model(args) -> Dict[str, object]:
     metrics = {
         "selection_protocol": (
             f"{early_stop_source}_set_used_for_early_stopping_and_checkpoint_selection"
-        ),
-        "selection_warning": (
-            "Test metrics are selection-biased because the test set was used for model selection."
-            if early_stop_source == "test"
-            else "Training metrics were used for model selection; no validation set was used."
         ),
         "early_stop_source": early_stop_source,
         "early_stop_metric": args.early_stop_metric,
