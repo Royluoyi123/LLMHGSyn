@@ -162,13 +162,13 @@ def get_best_threshold_by_f1(ground_truth, prediction):
 
     return best_threshold
 
+def _fixed_binary_predictions(prediction):
+    """Use the same fixed probability cutoff for F1 and MCC on every split."""
+    return (np.asarray(prediction).reshape(-1) >= 0.5).astype(int)
+
+
 def MCC(ground_truth, prediction):
-    best_threshold = get_best_threshold_by_f1(ground_truth, prediction)
-
-    y_true = np.array(ground_truth).astype(int)
-    y_pred = (np.array(prediction) >= best_threshold).astype(int)
-
-    return matthews_corrcoef(y_true, y_pred)
+    return matthews_corrcoef(ground_truth, _fixed_binary_predictions(prediction))
 
 def RECALL(ground_truth, prediction):
     best_threshold = get_best_threshold_by_f1(ground_truth, prediction)
@@ -231,13 +231,7 @@ def BACC(ground_truth,prediction):
     return balanced_accuracy_score(ground_truth,[int(i>=best_threshold) for i in prediction ])
 
 def F1(ground_truth, prediction):
-    precision, recall, thresholds = precision_recall_curve(ground_truth, prediction)
-    
-    # 计算每个阈值下的F1-score（加1e-10防止除零）
-    f1_scores = 2 * (precision * recall) / (precision + recall + 1e-10)
-    
-    # 返回最大的F1值
-    return f1_scores.max()
+    return f1_score(ground_truth, _fixed_binary_predictions(prediction), zero_division=0)
 
 def eval_threshold(labels_all, preds_all):
 
