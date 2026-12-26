@@ -131,8 +131,6 @@ python main.py \
 
 The student encodes drug SMILES as molecular graphs, cell lines from gene expression, and training positives as a hypergraph. Its outputs include `model.pt`, `best_model.pt`, `metrics.json`, `best_metrics.csv`, `history.json`, and prediction arrays.
 
-**Evaluation note:** `main.py` now selects checkpoints using training-set metrics by default. The test fold is evaluated separately. Existing results produced with the earlier test-set default are unchanged and retain their original selection protocol in `metrics.json`.
-
 ## Run additional folds or datasets
 
 Repeat Steps 1–4 with `FOLD=1` through `FOLD=5`. Set `DATASET=DrugCombDB` to run the same pipeline on DrugCombDB. Use a separate `RUN_DIR` for every dataset/split/fold combination.
